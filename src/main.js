@@ -343,11 +343,11 @@ class App
         if(walking && !p.swimming && p.jumpH === 0 && p.speed > 0.8)
         {
             this.stride = (this.stride || 0) + p.speed * dt
-            const length = p.sprinting ? 2.1 : 1.6
+            const length = p.sprinting ? 2.7 : 1.6
             if(this.stride > length)
             {
                 this.stride -= length
-                this.ambience.sfx('step', { level: Math.min(1, p.speed / 7.8) })
+                this.ambience.sfx('step', { level: Math.min(1, p.speed / 10.5) })
             }
         }
         // the bar is the stamina on foot and the boost in a boat

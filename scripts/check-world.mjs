@@ -339,7 +339,7 @@ for(const m of MISSIONS)
             else if(roadEdgeDistance(g.x, g.z) > 1.5) fail(`${name}: checkpoint ${i + 1} is ${roadEdgeDistance(g.x, g.z).toFixed(1)} m off the road`)
         }
     }
-    // on foot, a sprint lasts five seconds, so about 5.5 m/s is the most there is to ask
+    // on foot, a sprint lasts seven seconds, so about 5.5 m/s is the most there is to ask
     if(m.time && length && m.vehicles.every((k) => k === 'walk') && length / m.time > 5.5) fail(`${name}: ${length.toFixed(0)} m in ${m.time} s needs ${(length / m.time).toFixed(1)} m/s on foot`)
     // the slowest vehicle allowed has to be able to do it in the time: a rough speed of 6 m/s on the road
     if(m.time && length && m.vehicles.every((k) => k === 'car' || k === 'scooter') && length / m.time > 8) fail(`${name}: ${length.toFixed(0)} m in ${m.time} s needs ${(length / m.time).toFixed(1)} m/s, too quick for a car`)

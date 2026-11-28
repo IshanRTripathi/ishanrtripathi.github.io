@@ -9,9 +9,9 @@ import { ISLANDS } from '../world/islands.js'
 
 const WALK = 2.7 // the slow end: a script's pace, and a light push on the stick
 const JOG = 4.4 // the normal pace on foot
-const SPRINT = 7.8 // Shift (or a full push on the stick), while there is stamina
-// stamina: 1 is full. A sprint empties it in five seconds; it fills again after a short rest, quicker standing still
-const SPRINT_DRAIN = 0.2
+const SPRINT = 10.5 // Shift (or a full push on the stick), while there is stamina
+// stamina: 1 is full. A sprint empties it in about seven seconds; it fills again after a short rest, quicker standing still
+const SPRINT_DRAIN = 0.14
 const REST_BEFORE_REFILL = 0.9
 const REFILL_MOVING = 0.12
 const REFILL_STILL = 0.25
@@ -948,7 +948,7 @@ export class Player
         this.character.setState({
             speed: this.mode === 'ride' ? 0 : this.speed,
             walkSpeed: WALK,
-            runSpeed: SPRINT,
+            runSpeed: 7.5, // the run animation is full by here; the sprint goes faster still
             air: this.mode === 'walk' && this.jumpH > 0,
             turn: this.mode === 'ride' ? 0 : this.turn,
             // hanging in the harness looks like sitting: the same pose
