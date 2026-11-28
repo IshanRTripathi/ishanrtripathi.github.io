@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { surfacePoint, frameQuaternion } from '../core/geo.js'
-import { heightAt } from './terrain.js'
+import { groundAt } from './terrain.js'
 import { Kit, clayMaterial } from '../models/kit.js'
 
 // Every airstrip, the main one and one on each island: dark asphalt laid on the
@@ -68,7 +68,7 @@ export function buildAirstrip(runway)
     group.name = 'airstrip'
     const pts = runway.points
     const hw = runway.width / 2
-    const lay = (x, z, lift = LIFT) => surfacePoint(x, z, heightAt(x, z) + lift, new THREE.Vector3())
+    const lay = (x, z, lift = LIFT) => surfacePoint(x, z, groundAt(x, z) + lift, new THREE.Vector3())
 
     // the tangent and normal of the strip at each point, in map space
     const frame = (i) =>
@@ -186,7 +186,7 @@ export function buildAirstrip(runway)
         const { n, t } = frame(0)
         const x = pts[0].x - n.x * (hw + 3.2) - t.x * 2
         const z = pts[0].z - n.z * (hw + 3.2) - t.z * 2
-        windsock.position.copy(surfacePoint(x, z, heightAt(x, z)))
+        windsock.position.copy(surfacePoint(x, z, groundAt(x, z)))
         windsock.quaternion.copy(frameQuaternion(x, z, 0))
     }
     const pole = new Kit()

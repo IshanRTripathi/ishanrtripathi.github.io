@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { frameQuaternion, surfacePoint } from '../core/geo.js'
+import { frameQuaternion, surfacePoint, advanceOnPlanet } from '../core/geo.js'
 import { groundAt as renderedGround } from '../world/terrain.js'
 
 // the sea is flat: a plane over the water comes down on the surface, like a seaplane.
@@ -165,8 +165,10 @@ export class Flight
 
         // move along the nose, in the ground's plane
         const horizontal = this.onGround ? this.v : this.v * Math.cos(this.pitch)
-        const nx = this.x + Math.sin(this.yaw) * horizontal * dt
-        const nz = this.z + Math.cos(this.yaw) * horizontal * dt
+        const step = advanceOnPlanet(this.x, this.z, this.yaw, horizontal * dt)
+        const nx = step.x
+        const nz = step.z
+        this.yaw = step.yaw
         if(this.onGround && resolveCollisions)
         {
             const pos = resolveCollisions({ x: nx, z: nz }, 1.9, colliders)
