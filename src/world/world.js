@@ -16,6 +16,7 @@ import { Car } from './car.js'
 import { Traffic } from './traffic.js'
 import { Markers } from './markers.js'
 import { Birds } from './birds.js'
+import { Animals } from './animals.js'
 import { People } from './people.js'
 import { createDetails, updateDetails } from './details.js'
 import { buildAirstrip, animateAirstrip, airstripUniforms } from './airstrip.js'
@@ -177,6 +178,8 @@ export class World
 
         this.birds = new Birds()
         scene.add(this.birds.mesh)
+        this.animals = new Animals()
+        scene.add(this.animals.group)
 
         // the few people on the road, and the benches they sit on
         this.people = new People(scatter.seats)
@@ -497,6 +500,7 @@ export class World
         // traffic also stops for any car left on the road
         this.traffic.update(dt, [ ...obstacles, ...this.vehicles.filter((v) => !v.collider.disabled) ])
         this.birds.update(time, dt)
+        this.animals.update(dt, time)
         updateDetails(this.details, time, camera, this.renderer)
         this.cull(camera)
     }
