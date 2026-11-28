@@ -1,37 +1,16 @@
 import { layout } from '../world/layout.js'
 import { scatter } from '../world/scatter.js'
 import { surfaceAt, SURFACE } from '../world/terrain.js'
+import { MAP_EXTENT } from '../world/islands.js'
 
-// Round minimap: the city drawn once into an offscreen canvas, then rotated
+// Round minimap: the world drawn once into an offscreen canvas, then rotated
 // with the camera every frame, with blips and a GPS route along the roads.
 
-const EXTENT = 72 // metres from the centre to the edge of the map image
-const IMAGE = 512
 
 const COLORS = {
     [SURFACE.SEABED]: '#1C6E93', [SURFACE.WET_SAND]: '#E8D3AE', [SURFACE.SAND]: '#F4E2C4',
     [SURFACE.GRASS]: '#6FAF55', [SURFACE.PATH]: '#E6D8C6', [SURFACE.ROAD]: '#3E414D', [SURFACE.ROCK]: '#A99D90',
     [SURFACE.JUNGLE]: '#3F8A3A', [SURFACE.SNOW]: '#F4F8FC', [SURFACE.DUNE]: '#F2C77E'
-}
-
-export function drawCity(extent = EXTENT, image = IMAGE)
-{
-    const canvas = document.createElement('canvas')
-    canvas.width = image
-    canvas.height = image
-    const ctx = canvas.getContext('2d')
-    const px = image / (extent * 2)
-    const step = 1
-    for(let i = 0; i < image; i += step * 2)
-        for(let j = 0; j < image; j += step * 2)
-        {
-            const x = (i + 1) / px - extent
-            const z = (j + 1) / px - extent
-            ctx.fillStyle = COLORS[surfaceAt(x, z)] || '#6FAF55'
-            ctx.fillRect(i, j, 2, 2)
-        }
-    drawBlocks(ctx, extent, px)
-    return canvas
 }
 
 // The same picture at one sample a pixel, filled in a few rows at a time so the page
@@ -67,6 +46,13 @@ export function drawCityBands(extent, image)
     }
     work()
     return canvas
+}
+
+// the whole world, every island included, drawn once and shared by the minimap and the full map
+let world = null
+export function worldMapImage()
+{
+    return world ||= drawCityBands(MAP_EXTENT, 2048)
 }
 
 function drawBlocks(ctx, extent, px)
@@ -161,7 +147,7 @@ export class Minimap
     {
         this.canvas = canvas
         this.ctx = canvas.getContext('2d')
-        this.city = drawCity()
+        this.city = worldMapImage() // the islands too, so the minimap shows land wherever you are
         this.graph = buildGraph()
         this.route = null
         this.routeKey = ''
@@ -203,7 +189,7 @@ export class Minimap
         ctx.scale(scale, scale)
         ctx.transform(-c, -s, s, -c, 0, 0)
         ctx.translate(-player.x, -player.z)
-        ctx.drawImage(this.city, -EXTENT, -EXTENT, EXTENT * 2, EXTENT * 2)
+        ctx.drawImage(this.city, -MAP_EXTENT, -MAP_EXTENT, MAP_EXTENT * 2, MAP_EXTENT * 2)
 
         // GPS route to the target, recomputed when the nearest node changes. A target
         // across the sea (direct) is a straight line instead: there is no road to it

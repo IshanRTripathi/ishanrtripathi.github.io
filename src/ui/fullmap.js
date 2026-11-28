@@ -1,4 +1,4 @@
-import { drawCityBands } from './minimap.js'
+import { worldMapImage } from './minimap.js'
 import { MAP_EXTENT } from '../world/islands.js'
 
 // The full city map: north-up, the whole island and the islands, with the airstrips,
@@ -11,7 +11,6 @@ import { MAP_EXTENT } from '../world/islands.js'
 
 const EXTENT = MAP_EXTENT // metres from the middle of the main island to the edge of the map, far enough for the islands
 const SIZE = 720 // logical canvas units; the canvas itself is sharper on dense screens
-const IMAGE = 1536 // the terrain image: about 0.44 m a pixel, so zooming in stays smooth
 const TAP = 30 // how close, in canvas units, a tap has to be to a destination
 const MAX_ZOOM = 10
 const MAX_MARKERS = 12
@@ -107,7 +106,7 @@ export class FullMap
     prepare()
     {
         if(this.city) return
-        this.city = drawCityBands(EXTENT, IMAGE)
+        this.city = worldMapImage() // about 0.4 m a pixel, so zooming in stays smooth
     }
 
     close()
