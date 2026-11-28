@@ -5,7 +5,8 @@ import { MAP_EXTENT } from '../world/islands.js'
 // the stops, the Game Arcade, the planes, and the route to the next stop. Opens with
 // M, the Map button or a tap on the minimap, and closes with M, Escape or the close
 // button. Drag to pan, wheel or pinch to zoom, and drop your own markers (right-click,
-// long-press, or Add marker then a tap); a marker is kept between visits and can be
+// long-press, Add marker then a tap, or just a tap on open map or any stop, which also draws
+// the way there); a marker is kept between visits and can be
 // made the minimap's target. Every airstrip is a place to fly to: tap it on the map, or use the buttons
 // under the map. While it is open the city is paused, like the phone and the cards.
 
@@ -38,6 +39,7 @@ export class FullMap
         this.markers = load() // { id, x, z }
         this.active = null // id of the marker the minimap points at
         this.placing = false
+        this.stopHits = []
         this.pointers = new Map()
         this.pinch = 0
         this.root = document.querySelector('.fullmap')
@@ -216,7 +218,23 @@ export class FullMap
         const marker = this.markerAt(p)
         if(marker) { this.active = this.active === marker.id ? null : marker.id; this.changed(); return }
         const dest = this.destinationAt(p)
-        if(dest) this.onJump?.(dest)
+        if(dest) { this.onJump?.(dest); return }
+        // any other tap is a destination: a named stop gives its name, open ground just a marker
+        const stop = this.stopAt(p)
+        if(stop) this.addMarkerAt({ x: this.sx(stop.x), y: this.sz(stop.z) }, stop.label)
+        else this.addMarkerAt(p)
+    }
+
+    stopAt(p)
+    {
+        let best = null
+        let bestD = TAP * 0.7
+        for(const h of this.stopHits)
+        {
+            const d = Math.hypot(p.x - h.x, p.y - h.y)
+            if(d < bestD) { best = h.stop; bestD = d }
+        }
+        return best
     }
 
     setPlacing(on)
@@ -227,12 +245,12 @@ export class FullMap
         this.canvas.style.cursor = on ? 'crosshair' : 'grab'
     }
 
-    addMarkerAt(p)
+    addMarkerAt(p, label)
     {
         if(this.markers.length >= MAX_MARKERS) this.markers.shift()
         const m = this.toMap(p)
         const id = (this.markers.at(-1)?.id || 0) + 1
-        this.markers.push({ id, x: Math.round(m.x), z: Math.round(m.z) })
+        this.markers.push({ id, x: Math.round(m.x), z: Math.round(m.z), label })
         this.active = id // the newest marker is the one the minimap points at
         this.changed()
     }
@@ -248,7 +266,7 @@ export class FullMap
     get target()
     {
         const m = this.markers.find((k) => k.id === this.active)
-        return m ? { x: m.x, z: m.z, label: `Marker ${m.id}`, direct: true } : null
+        return m ? { x: m.x, z: m.z, label: m.label || `Marker ${m.id}`, direct: true } : null
     }
 
     clearActive() { if(this.active !== null) { this.active = null; this.renderChips() } }
@@ -261,7 +279,7 @@ export class FullMap
             b.type = 'button'
             b.className = 'fullmap-jump fullmap-chip'
             b.setAttribute('aria-pressed', String(m.id === this.active))
-            b.textContent = `Marker ${m.id}${m.id === this.active ? ' (GPS)' : ''} ✕`
+            b.textContent = `${m.label || `Marker ${m.id}`}${m.id === this.active ? ' (GPS)' : ''} ✕`
             b.title = 'Click to remove'
             b.addEventListener('click', () => { this.markers = this.markers.filter((k) => k !== m); if(this.active === m.id) this.active = null; this.changed() })
             return b
@@ -353,6 +371,7 @@ export class FullMap
 
         // the places to jump to: a marker and a name at each airstrip
         this.hits = []
+        this.stopHits = []
         for(const d of this.destinations)
         {
             const x = sx(d.x)
@@ -385,6 +404,7 @@ export class FullMap
             ctx.strokeStyle = '#1B1535'
             ctx.stroke()
             ctx.globalAlpha = 1
+            this.stopHits.push({ x: sx(s.x), y: sz(s.z), stop: s })
             if(zoom >= 2.4) this.label(s.label, sx(s.x), sz(s.z) + 17, dim ? 'rgba(255,246,236,0.6)' : '#FFF6EC')
         }
 
@@ -439,6 +459,24 @@ export class FullMap
             ctx.textAlign = 'center'
             ctx.textBaseline = 'middle'
             ctx.fillText(String(m.id), x, y - 19)
+        }
+
+        // the directions to the marker you are heading for
+        if(scene.info)
+        {
+            ctx.font = '700 15px "Barlow Semi Condensed", system-ui, sans-serif'
+            const w = ctx.measureText(scene.info).width + 24
+            ctx.fillStyle = 'rgba(27, 21, 53, 0.9)'
+            ctx.beginPath()
+            ctx.roundRect(12, 12, w, 30, 10)
+            ctx.fill()
+            ctx.strokeStyle = '#2DE2E6'
+            ctx.lineWidth = 2
+            ctx.stroke()
+            ctx.fillStyle = '#FFF6EC'
+            ctx.textAlign = 'left'
+            ctx.textBaseline = 'middle'
+            ctx.fillText(scene.info, 24, 28)
         }
 
         // north, and a scale bar that follows the zoom

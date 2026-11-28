@@ -906,8 +906,24 @@ class App
             vehicles: this.world.vehicles.map((v) => ({ kind: v.kind, x: v.x, z: v.z, yaw: v.yaw })),
             runways: this.world.airstrips.map((strip) => strip.runway.points),
             route: this.mapRoute || [],
-            visited: this.visited
+            visited: this.visited,
+            info: this.mapInfo
         })
+    }
+
+    // the line shown on the city map for a marker: how far, how long on foot, and which way to head first
+    directions(target, distance)
+    {
+        const p = this.player
+        const route = this.mapRoute || []
+        const ahead = route.find((q) => Math.hypot(q.x - p.x, q.z - p.z) > 12) || target
+        const bearing = Math.atan2(ahead.x - p.x, -(ahead.z - p.z)) // north is -z on the map
+        const compass = [ 'north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west' ][Math.round(bearing / (Math.PI / 4) + 8) % 8]
+        const d = distance || Math.hypot(target.x - p.x, target.z - p.z)
+        const secs = Math.round(d / 4.4)
+        const time = secs >= 60 ? `${Math.floor(secs / 60)} min ${secs % 60 ? `${secs % 60} s ` : ''}`.trim() : `${secs} s`
+        const m = Math.round(d / 10) * 10 || 10
+        return target.direct ? `${target.label}: ${m} m across the water. Head ${compass}` : `${target.label}: ${m} m, about ${time} on foot. Follow the road, head ${compass}`
     }
 
     // the active mission's target, drawn as a stop on the city map
@@ -938,13 +954,18 @@ class App
         // then a marker you dropped on the map, then the next stop
         const pin = this.fullMap.target
         if(pin && Math.hypot(pin.x - this.player.x, pin.z - this.player.z) < 8) this.fullMap.clearActive()
-        const target = mission || this.fullMap.target || (next ? (next.marker || next) : null)
-        this.mapRoute = mission || target?.direct ? [] : this.minimap.routePoints(this.player, target)
+        // a marker on the main island is reached by road; one across the sea, in a straight line
+        const onMain = (t) => coastRadius(Math.atan2(t.z, t.x)) - Math.hypot(t.x, t.z) > 0
+        const pinTarget = !mission && pin ? { ...pin, direct: !onMain(pin) } : null
+        const target = mission || pinTarget || (next ? (next.marker || next) : null)
+        const p = this.player
+        this.mapRoute = mission ? [] : target?.direct ? [ { x: p.x, z: p.z }, { x: target.x, z: target.z } ] : this.minimap.routePoints(p, target)
         const distance = this.minimap.update(this.player, this.rig.yaw, blips, target)
         const metres = distance ? `${Math.round(distance / 10) * 10 || 10} m` : ''
         ui.setProgress(this.visited.size, this.stops.length, missions.cash)
+        this.mapInfo = pinTarget ? this.directions(pinTarget, distance) : ''
         if(mission) ui.setNext(`Mission: ${mission.label}${metres ? `, ${metres}` : ''}`)
-        else if(target?.direct) ui.setNext(`${target.label}${metres ? `, ${metres}` : ''}`)
+        else if(target === pinTarget) ui.setNext(`${target.label}${metres ? `, ${metres}` : ''}`)
         else ui.setNext(next ? `Next: ${next.content.place}${distance ? `, ${Math.round(distance / 10) * 10 || 10} m` : ''}` : 'Chai at the beach is always open')
     }
 }
