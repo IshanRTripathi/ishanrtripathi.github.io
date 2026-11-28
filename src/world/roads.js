@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { makeSeasonal } from './seasonal.js'
 import { surfacePoint, mapToDir } from '../core/geo.js'
 import { layout, SIDEWALK } from './layout.js'
-import { heightAt, roadEdgeDistance } from './terrain.js'
+import { groundAt, roadEdgeDistance } from './terrain.js'
 
 // Roads drawn as ribbons over the terrain: asphalt with a double yellow centre
 // line and white edges, raised sidewalks with a curb, a terrazzo plaza and a
@@ -128,7 +128,7 @@ function ribbon(points, from, to, { lift = 0.06, vLength = 6, keep = () => true,
     {
         const x = c.p.x + c.nx * offset
         const z = c.p.z + c.nz * offset
-        surfacePoint(x, z, heightAt(x, z) + lift + extraLift, p3)
+        surfacePoint(x, z, groundAt(x, z) + lift + extraLift, p3)
         mapToDir(x, z, n3)
         positions.push(p3.x, p3.y, p3.z)
         normals.push(n3.x, n3.y, n3.z)
@@ -167,7 +167,7 @@ function disc(cx, cz, radius, lift, tileSize)
     {
         const x = cx + Math.cos(a) * r
         const z = cz + Math.sin(a) * r
-        surfacePoint(x, z, heightAt(x, z) + lift, p3)
+        surfacePoint(x, z, groundAt(x, z) + lift, p3)
         mapToDir(x, z, n3)
         positions.push(p3.x, p3.y, p3.z)
         normals.push(n3.x, n3.y, n3.z)

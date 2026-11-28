@@ -120,9 +120,9 @@ function rawHeight(x, z)
     // taller hills than a flat park, and a broad swell that lifts the middle of the island, away from the coast and the roads
     const swell = smoothstep(bw + 14, bw + 50, s) * 1.8
     const hills = h * 5.4 * hillMask + swell
-    const bumps = noiseB(x * 0.22, z * 0.22) * 0.16 * inland
+    const bumps = noiseB(x * 0.22, z * 0.22) * 0.05 * inland
 
-    const pathK = smoothstep(4.5, 0.0, pathEdgeDistance(x, z))
+    const pathK = smoothstep(7, 0.0, pathEdgeDistance(x, z))
     return Math.min(beach, 0.6) + inland * 0.45 + hills * (1 - 0.8 * pathK) + bumps * (1 - pathK)
 }
 
