@@ -123,7 +123,7 @@ function rawHeight(x, z)
     const bumps = noiseB(x * 0.22, z * 0.22) * 0.05 * inland
 
     const pathK = smoothstep(7, 0.0, pathEdgeDistance(x, z))
-    return Math.min(beach, 0.6) + inland * 0.45 + hills * (1 - 0.8 * pathK) + bumps * (1 - pathK)
+    return Math.min(beach, 0.6) + inland * 0.45 + hills * (1 - pathK) + bumps * (1 - pathK)
 }
 
 // Building pads: flatten the ground under every site

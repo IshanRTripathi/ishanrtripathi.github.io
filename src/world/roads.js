@@ -143,9 +143,19 @@ function ribbon(points, from, to, { lift = 0.06, vLength = 6, keep = () => true,
         if(!keep(mx, mz)) continue
         const l0 = sideLift ? sideLift[0] : 0
         const l1 = sideLift ? sideLift[1] : 0
-        // from < to, wound so the faces point away from the planet
-        vertex(c0, from, 0, l0); vertex(c0, to, 1, l1); vertex(c1, from, 0, l0)
-        vertex(c0, to, 1, l1); vertex(c1, to, 1, l1); vertex(c1, from, 0, l0)
+        // a vertex about every metre across the strip, so it follows the ground under its middle too
+        const cols = Math.max(1, Math.ceil((to - from) / 1.1))
+        for(let k = 0; k < cols; k++)
+        {
+            const u0 = k / cols
+            const u1 = (k + 1) / cols
+            const o0 = from + (to - from) * u0
+            const o1 = from + (to - from) * u1
+            const a0 = l0 + (l1 - l0) * u0
+            const a1 = l0 + (l1 - l0) * u1
+            vertex(c0, o0, u0, a0); vertex(c0, o1, u1, a1); vertex(c1, o0, u0, a0)
+            vertex(c0, o1, u1, a1); vertex(c1, o1, u1, a1); vertex(c1, o0, u0, a0)
+        }
     }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
@@ -217,7 +227,7 @@ export function createRoads()
             return
         }
         // asphalt (later roads sit a hair lower so junctions don't flicker)
-        const lift = 0.07 - index * 0.004
+        const lift = 0.11 - index * 0.004
         const road = new THREE.Mesh(ribbon(path.points, -hw, hw, { lift, vLength: 8, keep: (x, z) => !inPlaza(x, z) }), mats.road)
         road.receiveShadow = true
         group.add(road)
@@ -237,7 +247,7 @@ export function createRoads()
             walk.receiveShadow = true
             group.add(walk)
             // curb face: a thin vertical-ish strip between road and sidewalk
-            const curb = new THREE.Mesh(ribbon(path.points, a - 0.03, a + 0.03, { lift: 0.07, keep: others, sideLift: side > 0 ? [ 0, 0.12 ] : [ 0.12, 0 ] }), mats.curb)
+            const curb = new THREE.Mesh(ribbon(path.points, a - 0.03, a + 0.03, { lift: 0.11, keep: others, sideLift: side > 0 ? [ 0, 0.12 ] : [ 0.12, 0 ] }), mats.curb)
             group.add(curb)
         }
     })
