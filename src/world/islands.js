@@ -12,6 +12,7 @@ import { makeRunway, clearZone, distanceToSegment, CLEAR } from './runways.js'
 //   waves    [amplitude, whole-number frequency, phase]: long, rolling lumps
 //   bumps    [angle, width, height]: headlands and lobes (a heart's two lobes, a cross's arms)
 //   coves    [angle, width, depth]: bays and harbours cut into the coast
+//   relief   (optional) scales the hills, dome and ridges: 0.3 is gentle grassland
 //   hole     (optional) the radius of a lagoon of sea in the middle: an atoll is land around a lagoon
 // The water shader gets the same shape as GLSL (islandsGLSL), so the foam matches the land.
 
@@ -229,7 +230,7 @@ export const ISLANDS = [
         at: polar(350, 1.24), radius: 66,
         waves: [ [ 3.0, 2, 0.3 ], [ 1.8, 5, 1.0 ] ],
         coves: [ [ 0.2, 0.5, 15 ], [ 4.0, 0.4, 12 ] ],
-        hills: 1.6, peak: 0,
+        hills: 1.6, peak: 0, relief: 0.3,
         structures: [
             { kind: 'cabin', ...rel(30, 2.6), yaw: faceAngle(2.6) },
             { kind: 'turbine', ...rel(40, 4.9), yaw: faceAngle(4.9) }
@@ -337,7 +338,9 @@ export function islandHeight(index, x, z, s)
     const ridge = Math.pow(1 - Math.abs(fbm(n, lx * 0.05 - 8, lz * 0.05 + 5, 3)), 2) * island.hills * 1.2 * smoothstep(8, 24, s)
     // the extra relief fades out near the airstrip (found once, on the flat ground this relief is added to), so the strip and its surroundings stay level
     const away = island.clearSeg ? smoothstep(CLEAR.half + 2, CLEAR.half + 26, distanceToSegment(island.clearSeg, x, z)) : 0
-    return beach + inland * (0.4 + hills + peak) + (dome + ridge) * away
+    // relief scales an island's ground: below 1 is flatter (the downs), above 1 more rugged
+    const k = island.relief ?? 1
+    return beach + inland * (0.4 + hills * k + peak) + (dome + ridge) * away * k
 }
 
 // the kind of ground at a point on an island: the terrain colours depend on it
