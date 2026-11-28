@@ -84,3 +84,27 @@ export function frameMatrix(x, z, yaw, height, scale = 1, out = new THREE.Matrix
     out.setPosition(p)
     return out
 }
+
+// Move `dist` metres along the heading `yaw` on the planet, following the great circle, and
+// return the new map position and the heading there. Walking a straight line on the flat map
+// instead curves the real path (the map stretches sideways away from the centre), so a vehicle
+// held "straight" would drift off to one side.
+export function advanceOnPlanet(x, z, yaw, dist, out = { x: 0, z: 0, yaw: 0 })
+{
+    const p = mapToDir(x, z, new THREE.Vector3())
+    const f = mapTangent(x, z, Math.sin(yaw), Math.cos(yaw), new THREE.Vector3())
+    const th = dist / R
+    const c = Math.cos(th)
+    const s = Math.sin(th)
+    const np = p.clone().multiplyScalar(c).addScaledVector(f, s)
+    const nf = f.multiplyScalar(c).addScaledVector(p, -s)
+    dirToMap(np, out)
+    // the heading whose map direction points along nf: nf = a * d(point)/dx + b * d(point)/dz
+    const e = 0.01
+    const jx = mapToDir(out.x + e, out.z).sub(mapToDir(out.x - e, out.z))
+    const jz = mapToDir(out.x, out.z + e).sub(mapToDir(out.x, out.z - e))
+    const xx = jx.dot(jx), xz = jx.dot(jz), zz = jz.dot(jz), fx = jx.dot(nf), fz = jz.dot(nf)
+    const det = xx * zz - xz * xz
+    out.yaw = Math.abs(det) < 1e-12 ? yaw : Math.atan2(fx * zz - fz * xz, fz * xx - fx * xz)
+    return out
+}

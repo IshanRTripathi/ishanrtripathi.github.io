@@ -15,6 +15,8 @@ import { createRain, createSnow, createBolt } from './weather.js'
 
 export const DAY_SECONDS = 480
 export const SEASONS = [ 'spring', 'summer', 'autumn', 'winter' ]
+// how many days each season lasts when the seasons run on their own: winter is the short one
+const SEASON_DAYS = [ 3, 3, 3, 1 ]
 export const WEATHERS = [ 'clear', 'cloudy', 'rain', 'storm', 'snow', 'fog' ]
 export const TIMES = { dawn: 0.245, day: 0.42, dusk: 0.718, night: 0.0 }
 
@@ -114,6 +116,7 @@ export class Environment
         this.timeAuto = true
         this.season = seasonFromDate()
         this.seasonAuto = true
+        this.seasonDay = 0 // days gone by in the current season
         this.seasonWeights = SEASONS.map((_, i) => (i === this.season ? 1 : 0))
         this.weather = 'clear'
         this.weatherAuto = true
@@ -171,6 +174,7 @@ export class Environment
         const i = SEASONS.indexOf(value)
         if(i < 0) return
         this.season = i
+        this.seasonDay = 0
         this.seasonAuto = false
         if(instant) this.seasonWeights = SEASONS.map((_, k) => (k === i ? 1 : 0))
         this.fixWeatherForSeason()
@@ -258,8 +262,12 @@ export class Environment
             this.t = (this.t + dt * this.rate(this.t) / DAY_SECONDS) % 1
             if(before < 0.2 && this.t >= 0.2 && this.seasonAuto)
             {
-                this.season = (this.season + 1) % 4
-                this.fixWeatherForSeason()
+                if(++this.seasonDay >= SEASON_DAYS[this.season])
+                {
+                    this.season = (this.season + 1) % 4
+                    this.seasonDay = 0
+                    this.fixWeatherForSeason()
+                }
             }
         }
         const k = this.skipBlend ? 1 : Math.min(1, dt / 14)

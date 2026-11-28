@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { frameQuaternion, surfacePoint } from '../core/geo.js'
+import { frameQuaternion, surfacePoint, advanceOnPlanet } from '../core/geo.js'
 import { groundAt as renderedGround } from '../world/terrain.js'
 
 // The sea is flat, so a helicopter can set down on the water as well as on the land.
@@ -117,8 +117,10 @@ export class HeliFlight
         this.bank += (bankWanted - this.bank) * Math.min(1, dt * 3)
         this.throttle = 0.5 + Math.max(-0.5, Math.min(0.5, this.vy / (2 * CLIMB)))
 
-        const nx = this.x + Math.sin(this.yaw) * this.v * dt
-        const nz = this.z + Math.cos(this.yaw) * this.v * dt
+        const step = advanceOnPlanet(this.x, this.z, this.yaw, this.v * dt)
+        const nx = step.x
+        const nz = step.z
+        this.yaw = step.yaw
         // low flying is stopped by walls and trees; up high it flies over them
         if(resolveCollisions && this.h < 5)
         {
