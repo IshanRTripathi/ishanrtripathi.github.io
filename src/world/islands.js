@@ -26,7 +26,7 @@ const PI = Math.PI
 export const AIRSTRIP = { length: 70, width: 12 }
 
 // how far from the middle of the city the full map reaches: far enough for the islands on their ring
-export const MAP_EXTENT = 340
+export const MAP_EXTENT = 430
 
 // The islands sit in a loose belt round the city, 225 to 275 metres out at uneven angles, a
 // little under the planet's equator, so they read as scattered, not a neat circle. The
@@ -43,8 +43,9 @@ export const ISLANDS = [
     {
         id: 'jungle', name: 'Jungle Cove', theme: 'jungle', seed: 11,
         blurb: 'Palms, rainforest and a stilt hut on the beach',
-        at: polar(274, 3.2), radius: 46,
-        waves: [ [ 2.2, 3, 0.4 ], [ 1.2, 6, 1.9 ] ],
+        at: polar(310, 3.35), radius: 56,
+        waves: [ [ 2.6, 3, 0.4 ], [ 1.4, 6, 1.9 ] ],
+        coves: [ [ 5.0, 0.4, 12 ] ],
         hills: 2.6, peak: 0,
         // a stilt hut on the beach side, and palms, ferns and tall rainforest trees
         structures: [ { kind: 'hut', dx: -6, dz: 5 } ],
@@ -54,19 +55,22 @@ export const ISLANDS = [
     {
         id: 'frost', name: 'Frost Peak', theme: 'frost', seed: 23,
         blurb: 'Snowy pines, a log cabin and a warm window',
-        at: polar(224, 2.5), radius: 48,
+        at: polar(214, 2.75), radius: 48,
         waves: [ [ 1.8, 2, 2.6 ], [ 1.0, 5, 0.9 ] ],
+        coves: [ [ 4.2, 0.35, 11 ] ],
         hills: 2.2, peak: 9,
         // a log cabin with a warm window, and snowy pines
         structures: [ { kind: 'cabin', dx: 6, dz: -14 } ],
         life: { trees: [ 'slender', 'slender', 'rain' ], tree: 0.1, bush: 0.06, flower: 0, rock: 0.08 },
+        animals: [ [ 'penguin', 6 ] ],
         moor: [ { phi: 0.4, kind: 'yacht' }, { phi: 0.4 + PI, kind: 'speedboat' } ]
     },
     {
         id: 'dunes', name: 'Dune Oasis', theme: 'desert', seed: 37,
         blurb: 'Sand dunes, cacti and an oasis with a tent',
-        at: polar(270, 2.0), radius: 46,
-        waves: [ [ 1.6, 4, 1.2 ], [ 0.9, 7, 0.3 ] ],
+        at: polar(338, 2.05), radius: 64,
+        waves: [ [ 2.2, 4, 1.2 ], [ 1.2, 7, 0.3 ] ],
+        coves: [ [ 0.5, 0.45, 14 ] ],
         hills: 1.4, peak: 0,
         // an oasis pool with a tent beside it, and a few cacti and palms in the dunes
         structures: [ { kind: 'oasis', dx: 0, dz: 0 }, { kind: 'tent', dx: 8, dz: 3 } ],
@@ -95,7 +99,7 @@ export const ISLANDS = [
         // flat, and a bay bitten out of the south
         id: 'geyser', name: 'Geyser Isle', theme: 'geyser', seed: 67,
         blurb: 'Volcanic rock, a hot spring and a geothermal station humming on the flat',
-        at: polar(226, 6.08), radius: 45,
+        at: polar(250, 6.1), radius: 45,
         waves: [ [ 2.0, 2, 0.9 ], [ 1.2, 5, 2.2 ] ],
         bumps: [ [ -0.9, 0.6, 5 ] ],
         coves: [ [ GEYSER_BAY, 0.7, 8 ] ],
@@ -113,7 +117,7 @@ export const ISLANDS = [
         // a four-armed cay: the arms reach out to the sea, with a solar farm, a wind turbine and a dive shop
         id: 'cay', name: 'Cross Cay', theme: 'cay', seed: 73,
         blurb: 'Four sandy arms: a solar farm, a wind turbine and dive trips at 9 am',
-        at: polar(236, 3.7), radius: 34,
+        at: polar(246, 3.9), radius: 34,
         waves: [ [ 12, 4, 0.5 ], [ 2.0, 9, 1.3 ] ],
         hills: 1.2, peak: 0,
         // the runway runs along the arms at 0.27 and 3.41 radians, so the buildings sit on the other two arms
@@ -130,7 +134,7 @@ export const ISLANDS = [
         // a heart: two lobes at the top with a cleft between them, and the point at the bottom
         id: 'heart', name: 'Heart Isle', theme: 'meadow', seed: 79,
         blurb: 'Honeymoon bungalows, a beach bar and a ferris wheel that does the full loop',
-        at: polar(222, 4.95), radius: 42,
+        at: polar(215, 4.9), radius: 42,
         waves: [ [ 1.2, 3, 0.5 ] ],
         bumps: [ [ -PI / 2 - 0.8, 0.5, 13 ], [ -PI / 2 + 0.8, 0.5, 13 ], [ PI / 2, 0.26, 17 ] ],
         coves: [ [ -PI / 2, 0.3, 8 ] ],
@@ -144,13 +148,14 @@ export const ISLANDS = [
         ],
         signs: [ { dx: 26.3, dz: 24.5, title: 'Heart Isle', line: 'Sunsets at six. Bungalows still free' } ],
         life: { trees: [ 'royal', 'palm', 'royal' ], tree: 0.13, bush: 0.2, flower: 0.22, rock: 0.02 },
+        animals: [ [ 'deer', 4 ] ],
         moor: [ { phi: -0.2, kind: 'yacht' }, { phi: 2.8, kind: 'speedboat' } ]
     },
     {
         // an atoll: a ring of sand round a lagoon, with bungalows, a beach bar and a turbine on the ring
         id: 'atoll', name: 'Pearl Atoll', theme: 'atoll', seed: 89,
         blurb: 'A ring of white sand round a lagoon, with boats to hire and a turbine on the rim',
-        at: polar(248, 0.3), radius: 64, hole: 22,
+        at: polar(330, 0.15), radius: 64, hole: 22,
         waves: [ [ 1.6, 3, 0.3 ], [ 0.8, 5, 1.1 ] ],
         hills: 0.5, peak: 0,
         structures: [
@@ -168,7 +173,7 @@ export const ISLANDS = [
         // a rocky cape out on the rim of the map: a lighthouse on its tip, and a keeper's cottage behind
         id: 'lantern', name: 'Lantern Bay', theme: 'meadow', seed: 97,
         blurb: 'A rocky cape with a working lighthouse and a keeper\'s cottage. The light comes on at dusk',
-        at: polar(225, 1.4), radius: 42,
+        at: polar(208, 1.5), radius: 42,
         waves: [ [ 2.0, 3, 0.2 ], [ 1.0, 6, 1.4 ] ],
         bumps: [ [ -0.4, 0.32, 14 ] ],
         hills: 1.6, peak: 0,
@@ -178,6 +183,7 @@ export const ISLANDS = [
         ],
         signs: [ { ...rel(30, 0.9), title: 'Lantern Bay', line: 'Lighthouse tours at dusk. Mind the rocks' } ],
         life: { trees: [ 'palm', 'royal', 'rain' ], tree: 0.08, bush: 0.12, flower: 0.04, rock: 0.1 },
+        animals: [ [ 'sheep', 5 ] ],
         moor: [ { phi: 2.6, kind: 'yacht' }, { phi: -2.2, kind: 'speedboat' } ],
         buoys: [ { phi: 0.66 + 0.9, off: 12 }, { phi: 0.66 - 0.9, off: 12 } ]
     },
@@ -185,8 +191,9 @@ export const ISLANDS = [
         // a windy ridge with a radio mast on the crest and an observatory dome
         id: 'ridge', name: 'Radio Ridge', theme: 'ridge', seed: 101,
         blurb: 'A windy ridge with a radio mast, and an observatory that opens on Fridays',
-        at: polar(270, 4.2), radius: 44,
-        waves: [ [ 1.4, 2, 0.8 ], [ 0.8, 5, 2.0 ] ],
+        at: polar(332, 4.45), radius: 54,
+        waves: [ [ 1.8, 2, 0.8 ], [ 1.0, 5, 2.0 ] ],
+        coves: [ [ 2.4, 0.4, 12 ] ],
         hills: 2.4, peak: 0,
         structures: [
             { kind: 'radiomast', ...rel(18, 2.4) },
@@ -194,13 +201,14 @@ export const ISLANDS = [
         ],
         signs: [ { dx: 20, dz: 34.1, title: 'Radio Ridge', line: 'Mast is lit all night. Observatory opens Fridays' } ],
         life: { trees: [ 'slender', 'slender', 'rain' ], tree: 0.09, bush: 0.07, flower: 0, rock: 0.14 },
+        animals: [ [ 'goat', 4 ] ],
         moor: [ { phi: 1.4, kind: 'speedboat' }, { phi: 4.8, kind: 'yacht' } ]
     },
     {
         // a river delta: a narrow inlet cut in from the sea, mangroves, and houses on stilts
         id: 'mangrove', name: 'Mangrove Delta', theme: 'mangrove', seed: 103,
         blurb: 'A river delta with houses on stilts, crab traps and a boat shed among the mangroves',
-        at: polar(274, 5.5), radius: 47,
+        at: polar(290, 5.5), radius: 47,
         waves: [ [ 1.8, 2, 2.0 ], [ 1.0, 5, 0.6 ] ],
         coves: [ [ 6.1, 0.22, 22 ] ],
         hills: 0.9, peak: 0,
@@ -211,7 +219,38 @@ export const ISLANDS = [
         ],
         signs: [ { dx: -38.6, dz: 10.3, title: 'Mangrove Delta', line: 'Crabs sold by the bag. Stilt houses to let' } ],
         life: { trees: [ 'rain', 'palm' ], tree: 0.14, bush: 0.3, flower: 0.02, rock: 0.02 },
+        animals: [ [ 'flamingo', 6 ] ],
         moor: [ { phi: 6.1, kind: 'speedboat' }, { phi: 0.9, kind: 'yacht' } ]
+    },
+    {
+        // broad green downs: rolling grassland with a farmhouse, a wind turbine, sheep and cattle, and two bays
+        id: 'downs', name: 'Meadow Downs', theme: 'meadow', seed: 113,
+        blurb: 'Rolling grassland with a farmhouse, a wind turbine, sheep and cows',
+        at: polar(350, 1.24), radius: 66,
+        waves: [ [ 3.0, 2, 0.3 ], [ 1.8, 5, 1.0 ] ],
+        coves: [ [ 0.2, 0.5, 15 ], [ 4.0, 0.4, 12 ] ],
+        hills: 1.6, peak: 0,
+        structures: [
+            { kind: 'cabin', ...rel(30, 2.6), yaw: faceAngle(2.6) },
+            { kind: 'turbine', ...rel(40, 4.9), yaw: faceAngle(4.9) }
+        ],
+        signs: [ { ...rel(22, 2.2), title: 'Meadow Downs', line: 'Fresh wool and milk. Please close the gate' } ],
+        life: { trees: [ 'royal', 'palm' ], tree: 0.012, bush: 0.05, flower: 0.3, rock: 0.02 },
+        animals: [ [ 'sheep', 9 ], [ 'cow', 5 ] ],
+        moor: [ { phi: 0.2, kind: 'speedboat' }, { phi: 4.0, kind: 'yacht' } ]
+    },
+    {
+        // a steep little crag with a bay and mountain goats
+        id: 'crag', name: 'Goat Crag', theme: 'ridge', seed: 127,
+        blurb: 'A steep green crag with a sheltered bay and a herd of mountain goats',
+        at: polar(365, 2.56), radius: 50,
+        waves: [ [ 2.0, 3, 1.0 ], [ 1.0, 6, 0.4 ] ],
+        coves: [ [ 1.2, 0.45, 9 ] ],
+        hills: 3.0, peak: 6,
+        structures: [ { kind: 'cabin', ...rel(18, 2.4), yaw: faceAngle(2.4) } ],
+        life: { trees: [ 'slender', 'rain' ], tree: 0.05, bush: 0.12, flower: 0.06, rock: 0.2 },
+        animals: [ [ 'goat', 7 ] ],
+        moor: [ { phi: 1.2, kind: 'speedboat' } ]
     }
 ]
 
@@ -425,6 +464,7 @@ function findAirstrip(index)
             if(coast >= 3 && (!fallback || range < fallback.range)) fallback = candidate
         }
     }
+    if(!best && !fallback) throw new Error(`${island.name} has no room for an airstrip: make it bigger or its bays shallower`)
     const pick = best || fallback
     island.runway = pick.runway
     island.clearSeg = clearZone(pick.runway)
