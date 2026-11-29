@@ -306,13 +306,13 @@ function placeBeach(trees)
     return { towers, umbrellas }
 }
 
-// Cars parked by the beach, outside the traffic loop
+// Cars parked at the end of the bay road, past the turn the traffic takes
 function placeParkedCars()
 {
     const main = layout.main
     const cars = []
     const palette = [ 0, 1, 2, 3, 4 ]
-    ;[ [ 0.86, 1 ], [ 0.9, -1 ], [ 0.935, 1 ] ].forEach(([ f, side ], i) =>
+    ;[ [ 0.955, 1 ], [ 0.972, -1 ], [ 0.99, 1 ] ].forEach(([ f, side ], i) =>
     {
         const p = main.at(f)
         const x = p.x - p.tz * side * (ROAD_HALF - 1.0)
@@ -322,16 +322,27 @@ function placeParkedCars()
     return cars
 }
 
-// A closed loop for traffic: the main road from the plaza junction round to the
-// north junction, then back down the short cut
+// A closed loop for the races: the main road from the plaza junction round
+// to the north junction, then back down the short cut
 function trafficLoop()
 {
     const main = layout.main
     const cut = layout.paths.find((p) => p.cut)
     const n = main.points.length - 1
-    const i0 = Math.round(0.06 * n)
-    const i1 = Math.round(0.765 * n)
-    return [ ...main.points.slice(i0, i1 + 1), ...[ ...cut.points ].reverse().slice(1, -1) ]
+    return [ ...main.points.slice(Math.round(0.06 * n), Math.round(0.765 * n) + 1), ...[ ...cut.points ].reverse().slice(1, -1) ]
+}
+
+// A closed circuit for traffic that never crosses or doubles back over itself (cars on overlapping
+// roads would block each other for good): the main road from the east of the square all the way round
+// to the bay, then back across the bay link
+function trafficCircuit()
+{
+    const main = layout.main
+    const link = layout.paths.find((p) => p.link)
+    const n = main.points.length - 1
+    const end = link.points[link.points.length - 1]
+    const iJoin = main.nearest(end.x, end.z).index
+    return [ ...main.points.slice(iJoin, Math.round(0.9 * n) + 1), ...link.points.slice(1, -1) ]
 }
 
 // ------------------------------------------------------------------ evening details
@@ -703,7 +714,7 @@ export function buildScatter()
     const details = placeDetails({ lamps, fillers, streetPalms, trees, ...decor, ...beach })
     const island = placeIslands()
     return {
-        lamps, fillers, seats, streetPalms, boats, ...beach, parkedCars, ...details, loop: trafficLoop(),
+        lamps, fillers, seats, streetPalms, boats, ...beach, parkedCars, ...details, loop: trafficLoop(), circuit: trafficCircuit(),
         // the islands' life is merged in, so the forest, the collisions and the checks all see it
         trees: [ ...trees, ...island.trees ],
         bushes: [ ...decor.bushes, ...island.bushes ],
