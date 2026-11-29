@@ -407,8 +407,12 @@ export function buildLayout()
     // the road from the bay, back round the east of the square: with it the ring closes, so every part of the island
     // can be reached two ways round and the bay road is no longer a dead end
     {
-        const a = main.at(0.93)
-        paths.push(new Path([ { x: a.x, z: a.z }, { x: 38, z: -12 }, { x: 39, z: -1 }, { x: 37, z: 12 }, { x: 31, z: 19 }, { x: 22, z: 20 } ], ROAD_HALF))
+        const a = main.at(0.9)
+        const b = main.at(0.168)
+        const link = new Path([ { x: a.x, z: a.z }, { x: 38, z: -12 }, { x: 39, z: -1 }, { x: 37, z: 12 }, { x: 31, z: 19 }, { x: b.x, z: b.z } ], ROAD_HALF)
+        // marked by name, so the traffic can drive it
+        link.link = true
+        paths.push(link)
     }
 
     // a short road up to the airstrip, so the plane is reached by road and not across the grass

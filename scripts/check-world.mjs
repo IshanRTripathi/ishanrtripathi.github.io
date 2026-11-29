@@ -170,15 +170,16 @@ for(const seat of scatter.seats)
 }
 
 // the traffic loop is one unbroken circuit (a jump would send cars piling up at the join)
-for(let i = 1; i < scatter.loop.length; i++)
+for(const loop of [ scatter.loop, scatter.circuit ])
+for(let i = 1; i < loop.length; i++)
 {
-    const a = scatter.loop[i - 1]
-    const b = scatter.loop[i]
+    const a = loop[i - 1]
+    const b = loop[i]
     if(Math.hypot(b.x - a.x, b.z - a.z) > 2) { fail(`traffic loop is broken at (${a.x.toFixed(1)}, ${a.z.toFixed(1)})`); break }
 }
 
 // traffic must stay on asphalt
-for(const p of scatter.loop)
+for(const p of [ ...scatter.loop, ...scatter.circuit ])
     if(roadEdgeDistance(p.x, p.z) > 0) { fail('traffic loop leaves the road'); break }
 
 for(const boat of scatter.boats)

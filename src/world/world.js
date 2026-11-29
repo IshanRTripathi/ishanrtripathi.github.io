@@ -166,7 +166,7 @@ export class World
         for(const island of ISLANDS) this.moorBoats(island)
 
         // traffic on the loop road
-        this.traffic = new Traffic(scatter.loop, 5)
+        this.traffic = new Traffic(scatter.circuit, 5)
         for(const c of this.traffic.cars)
         {
             scene.add(c.mesh)
