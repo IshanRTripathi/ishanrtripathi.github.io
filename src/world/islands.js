@@ -110,7 +110,7 @@ export const ISLANDS = [
             { kind: 'hotspring', ...rel(20, 1.0) },
             { kind: 'geothermal', ...rel(27, 1.4), yaw: faceAngle(1.4) }
         ],
-        signs: [ { dx: -22.6, dz: -8, title: 'Geyser Isle', line: 'Hot spring open 7 to 9 pm, mind the steam' } ],
+        signs: [ { dx: -22.6, dz: -21.5, title: 'Geyser Isle', line: 'Hot spring open 7 to 9 pm, mind the steam' } ],
         life: { trees: [ 'rain', 'slender' ], tree: 0.05, bush: 0.08, flower: 0, rock: 0.2 },
         moor: [ { phi: -1.3, kind: 'speedboat' }, { phi: 2.0, kind: 'yacht' } ]
     },
@@ -235,7 +235,7 @@ export const ISLANDS = [
             { kind: 'cabin', ...rel(30, 2.6), yaw: faceAngle(2.6) },
             { kind: 'turbine', ...rel(40, 4.9), yaw: faceAngle(4.9) }
         ],
-        signs: [ { ...rel(22, 2.2), title: 'Meadow Downs', line: 'Fresh wool and milk. Please close the gate' } ],
+        signs: [ { dx: -22.9, dz: 11.8, title: 'Meadow Downs', line: 'Fresh wool and milk. Please close the gate' } ],
         life: { trees: [ 'royal', 'palm' ], tree: 0.012, bush: 0.05, flower: 0.3, rock: 0.02 },
         animals: [ [ 'sheep', 9 ], [ 'cow', 5 ] ],
         moor: [ { phi: 0.2, kind: 'speedboat' }, { phi: 4.0, kind: 'yacht' } ]
@@ -326,7 +326,7 @@ export function islandHeight(index, x, z, s)
         // level sand around the oasis
         hills *= smoothstep(4, 11, Math.hypot(lx, lz))
     }
-    else hills = island.hills * smoothstep(-0.2, 0.7, fbm(n, lx * 0.07 + 3, lz * 0.07 - 1, 3))
+    else hills = island.hills * smoothstep(-0.2, 0.7, fbm(n, lx * 0.05 + 3, lz * 0.05 - 1, 2))
     let peak = 0
     if(island.peak)
     {
@@ -335,7 +335,7 @@ export function islandHeight(index, x, z, s)
     }
     // the middle of an island rises into a dome, and ridges run across it, so it is a landscape and not a flat plate
     const dome = (1.4 + island.hills * 0.8) * smoothstep(5, 26, s)
-    const ridge = Math.pow(1 - Math.abs(fbm(n, lx * 0.05 - 8, lz * 0.05 + 5, 3)), 2) * island.hills * 1.2 * smoothstep(8, 24, s)
+    const ridge = Math.pow(1 - Math.sqrt(Math.pow(fbm(n, lx * 0.04 - 8, lz * 0.04 + 5, 2), 2) + 0.04), 2) * island.hills * 1.2 * smoothstep(8, 24, s)
     // the extra relief fades out near the airstrip (found once, on the flat ground this relief is added to), so the strip and its surroundings stay level
     const away = island.clearSeg ? smoothstep(CLEAR.half + 2, CLEAR.half + 26, distanceToSegment(island.clearSeg, x, z)) : 0
     // relief scales an island's ground: below 1 is flatter (the downs), above 1 more rugged
