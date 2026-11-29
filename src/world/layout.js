@@ -404,6 +404,16 @@ export function buildLayout()
     }
     paths.push(crossRoad(0.1, 0.36, 6), crossRoad(0.5, 0.76, 10))
 
+    // the road from the bay, back round the east of the square: with it the ring closes, so every part of the island
+    // can be reached two ways round and the bay road is no longer a dead end
+    {
+        const a = main.at(0.93)
+        paths.push(new Path([ { x: a.x, z: a.z }, { x: 38, z: -12 }, { x: 39, z: -1 }, { x: 37, z: 12 }, { x: 31, z: 19 }, { x: 22, z: 20 } ], ROAD_HALF))
+    }
+
+    // a short road up to the airstrip, so the plane is reached by road and not across the grass
+    paths.push(new Path([ { x: -15, z: -34 }, { x: -19, z: -40 }, { x: -22, z: -45 } ], ROAD_HALF))
+
     // the front door of each building you can walk into: a little in front of its front wall
     for(const site of sites) if(site.interior && !site.entrance) site.entrance = { x: site.x + Math.sin(site.yaw) * (site.d / 2 + 1.2), z: site.z + Math.cos(site.yaw) * (site.d / 2 + 1.2) }
 
