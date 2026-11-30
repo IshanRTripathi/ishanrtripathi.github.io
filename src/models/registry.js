@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { clayMaterial } from './kit.js'
 
 // Real models replace the procedural stand-ins. public/models/manifest.json
 // lists what exists, one entry per file:
@@ -151,7 +152,7 @@ export const registry = {
     // every non-character model that exists, loaded in parallel
     async loadAvailable()
     {
-        const entries = (await this.entries()).filter((e) => (e.kind || 'site') !== 'character' && e.id !== 'character' && e.kind !== 'npc')
+        const entries = (await this.entries()).filter((e) => (e.kind || 'site') !== 'character' && e.id !== 'character' && e.kind !== 'npc' && e.kind !== 'prop')
         const results = await Promise.all(entries.map(async (entry) =>
         {
             try
@@ -181,6 +182,31 @@ export const registry = {
         catch(error)
         {
             console.warn('Could not load the figure', id, error)
+            return null
+        }
+    },
+
+    // a room's prop: loaded the first time any room asks for it, then cloned into each room
+    prop(id)
+    {
+        if(!this.props) this.props = new Map()
+        if(!this.props.has(id)) this.props.set(id, this.loadProp(id))
+        return this.props.get(id)
+    },
+
+    async loadProp(id)
+    {
+        const entry = (await this.entries()).find((e) => e.id === id)
+        if(!entry) return null
+        try
+        {
+            const { object } = await this.load(entry)
+            object.traverse((c) => { if(c.isMesh) c.material = clayMaterial })
+            return object
+        }
+        catch(error)
+        {
+            console.warn('Could not load the prop', id, error)
             return null
         }
     },
