@@ -4,6 +4,7 @@ import { ROOMS } from './rooms.js'
 import { cloneFigure } from '../world/people.js'
 import { findBones, dancePose, fidgetPose, patrol, setClip } from './motion.js'
 import { mulberry32 } from '../core/noise.js'
+import { registry } from '../models/registry.js'
 
 // Going in and out of buildings. While you are inside, the planet is not drawn at all: only the room
 // is (its own small scene, its own lights, built once). The character is moved into the room and back.
@@ -116,10 +117,27 @@ export class Interior
         }
     }
 
+    // the props in a room: real models, loaded the first time anyone goes in
+    async spawnProps(room)
+    {
+        if(room.propsSpawned || !room.props) return
+        room.propsSpawned = true
+        for(const p of room.props)
+        {
+            const model = await registry.prop(p.id)
+            if(!model) continue
+            const copy = model.clone(true)
+            copy.position.set(p.x, p.y || 0, p.z)
+            copy.rotation.y = p.yaw || 0
+            room.group.add(copy)
+        }
+    }
+
     start(room, site)
     {
         const p = this.player
         this.spawnPeople(room)
+        this.spawnProps(room)
         this.current = { room, site }
         this.scene = room.scene
         this.ui.setInside(true)

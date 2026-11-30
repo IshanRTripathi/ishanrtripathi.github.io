@@ -113,6 +113,237 @@
       ],
       "yaw": 0,
       "walkStride": 1.9
+    },
+    {
+      "id": "prop-beverage-fridge",
+      "file": "prop-beverage-fridge.glb",
+      "kind": "prop",
+      "fit": [
+        0.452,
+        0.865,
+        0.483
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-cake",
+      "file": "prop-cake.glb",
+      "kind": "prop",
+      "fit": [
+        0.085,
+        0.068,
+        0.103
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-candle",
+      "file": "prop-candle.glb",
+      "kind": "prop",
+      "fit": [
+        0.073,
+        0.075,
+        0.079
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-champagne",
+      "file": "prop-champagne.glb",
+      "kind": "prop",
+      "fit": [
+        0.082,
+        0.283,
+        0.082
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-coffee-cup",
+      "file": "prop-coffee-cup.glb",
+      "kind": "prop",
+      "fit": [
+        0.086,
+        0.117,
+        0.086
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-counter",
+      "file": "prop-counter.glb",
+      "kind": "prop",
+      "fit": [
+        0.648,
+        0.928,
+        3.023
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-croissant",
+      "file": "prop-croissant.glb",
+      "kind": "prop",
+      "fit": [
+        0.068,
+        0.043,
+        0.14
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-desk",
+      "file": "prop-desk.glb",
+      "kind": "prop",
+      "fit": [
+        0.802,
+        0.76,
+        1.803
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-donut",
+      "file": "prop-donut.glb",
+      "kind": "prop",
+      "fit": [
+        0.098,
+        0.037,
+        0.098
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-drug-cabinet",
+      "file": "prop-drug-cabinet.glb",
+      "kind": "prop",
+      "fit": [
+        0.717,
+        1.004,
+        0.75
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-hospital-screen",
+      "file": "prop-hospital-screen.glb",
+      "kind": "prop",
+      "fit": [
+        0.7,
+        0.7,
+        0.7
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-iv-pole",
+      "file": "prop-iv-pole.glb",
+      "kind": "prop",
+      "fit": [
+        0.591,
+        1.8,
+        0.722
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-keyboard",
+      "file": "prop-keyboard.glb",
+      "kind": "prop",
+      "fit": [
+        0.442,
+        0.022,
+        0.141
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-kiosk",
+      "file": "prop-kiosk.glb",
+      "kind": "prop",
+      "fit": [
+        0.788,
+        1.607,
+        0.409
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-monitor",
+      "file": "prop-monitor.glb",
+      "kind": "prop",
+      "fit": [
+        0.542,
+        0.394,
+        0.172
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-notebook",
+      "file": "prop-notebook.glb",
+      "kind": "prop",
+      "fit": [
+        0.229,
+        0.01,
+        0.17
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-office-chair",
+      "file": "prop-office-chair.glb",
+      "kind": "prop",
+      "fit": [
+        0.625,
+        1.088,
+        0.714
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-surgical-chair",
+      "file": "prop-surgical-chair.glb",
+      "kind": "prop",
+      "fit": [
+        0.582,
+        0.888,
+        0.582
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-task-light",
+      "file": "prop-task-light.glb",
+      "kind": "prop",
+      "fit": [
+        1.199,
+        0.165,
+        1.2
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-whisky",
+      "file": "prop-whisky.glb",
+      "kind": "prop",
+      "fit": [
+        0.058,
+        0.232,
+        0.134
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "prop-wine-flute",
+      "file": "prop-wine-flute.glb",
+      "kind": "prop",
+      "fit": [
+        0.06,
+        0.216,
+        0.06
+      ],
+      "yaw": 0
     }
   ]
 }

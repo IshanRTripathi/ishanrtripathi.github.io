@@ -45,9 +45,54 @@ function pointLight(color, intensity, distance, x, y, z)
     return light
 }
 
+// Real models placed in the rooms (see public/models/manifest.json). `block` adds a box collider
+// [half width, half depth] for the ones you can't walk through.
+const PROPS = {
+    cinema: [
+        { id: 'prop-counter', x: -4.6, z: 4.2, yaw: Math.PI / 2 }
+    ],
+    arcade: [
+        { id: 'prop-kiosk', x: 5.0, z: 1.0, yaw: -Math.PI / 2, block: [ 0.21, 0.4 ] }
+    ],
+    hospital: [
+        { id: 'prop-hospital-screen', x: -1.7, y: 1.15, z: -1.9 },
+        { id: 'prop-iv-pole', x: -3.1, z: -0.8, block: [ 0.3, 0.36 ] },
+        { id: 'prop-surgical-chair', x: 0.4, z: -1.8, yaw: -Math.PI / 2, block: [ 0.3, 0.3 ] },
+        { id: 'prop-drug-cabinet', x: 1.0, z: -4.3, block: [ 0.36, 0.38 ] },
+        { id: 'prop-kiosk', x: 4.8, z: 0.9, yaw: -Math.PI / 2, block: [ 0.21, 0.4 ] }
+    ],
+    cafe: [
+        { id: 'prop-coffee-cup', x: -4.0, y: 1.1, z: -2.8 },
+        { id: 'prop-coffee-cup', x: -3.4, y: 1.1, z: -2.6 },
+        { id: 'prop-croissant', x: -2.6, y: 1.1, z: -2.8 },
+        { id: 'prop-cake', x: -1.6, y: 1.1, z: -2.9 },
+        { id: 'prop-donut', x: -0.6, y: 1.1, z: -2.7 },
+        { id: 'prop-beverage-fridge', x: 3.9, z: -3.2, block: [ 0.24, 0.24 ] }
+    ],
+    studio: [
+        { id: 'prop-desk', x: 2.0, z: -3.2, yaw: Math.PI / 2 },
+        { id: 'prop-office-chair', x: 2.0, z: -1.9, yaw: Math.PI },
+        { id: 'prop-monitor', x: 2.0, y: 0.76, z: -3.4 },
+        { id: 'prop-keyboard', x: 2.0, y: 0.76, z: -3.0 },
+        { id: 'prop-notebook', x: 2.45, y: 0.76, z: -3.1, yaw: 0.3 },
+        { id: 'prop-task-light', x: 2.0, y: 3.2, z: -2.6 }
+    ],
+    club: [
+        { id: 'prop-champagne', x: -5.1, y: 1.06, z: -2.8 },
+        { id: 'prop-whisky', x: -5.2, y: 1.06, z: -1.4 },
+        { id: 'prop-wine-flute', x: -4.8, y: 1.06, z: 0.2 },
+        { id: 'prop-wine-flute', x: -4.8, y: 1.06, z: 0.5 },
+        { id: 'prop-candle', x: -5.2, y: 1.06, z: 1.8 },
+        { id: 'prop-candle', x: -2.5, y: 0.6, z: -4.9 },
+        { id: 'prop-candle', x: 2.5, y: 0.6, z: -4.9 }
+    ]
+}
+
 function finish(name, group, extra)
 {
-    return { name, group, ...extra }
+    const props = PROPS[name] || []
+    for(const p of props) if(p.block) solid(extra.colliders, p.x, p.z, p.block[0], p.block[1])
+    return { name, group, props, ...extra }
 }
 
 // a kit that places each piece by its centre: y is the middle of a box, so a wall of height 5 at y 2.5
@@ -129,8 +174,6 @@ export function buildCinema()
     }
 
     // the ticket counter by the door, and the popcorn stand on the other side
-    kit.box(2.6, 1.0, 0.9, '#FFF3DE', { x: -4.6, y: 0.5, z: 4.2 })
-    kit.box(2.8, 0.1, 1.1, '#B9895E', { x: -4.6, y: 1.05, z: 4.2 })
     solid(colliders, -4.6, 4.2, 1.4, 0.55)
     kit.box(2.4, 1.1, 1.1, '#E0483D', { x: 4.6, y: 0.55, z: 4.2 })
     kit.box(2.6, 0.1, 1.3, '#FFF1A8', { x: 4.6, y: 1.12, z: 4.2 })
@@ -496,9 +539,6 @@ export function buildStudio()
     solid(colliders, -1.2, 0.6, 0.7, 0.4)
 
     // the desk against the back wall, with its chair in front
-    kit.box(2.6, 0.12, 1.0, '#8A5A3A', { x: 2.0, y: 1.0, z: -3.2 })
-    kit.box(2.6, 0.95, 0.12, '#8A5A3A', { x: 2.0, y: 0.5, z: -3.6 })
-    kit.box(0.5, 1.0, 0.5, '#5A3F8C', { x: 2.0, y: 0.5, z: -1.9 })
     solid(colliders, 2.0, -3.2, 1.3, 0.5)
 
     // the bookshelf on the right wall
